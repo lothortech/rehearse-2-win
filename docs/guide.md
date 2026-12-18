@@ -50,7 +50,7 @@ ln -s vosk-model-small-en-us-0.15 data/speech-model
 python -m pip install piper-tts
 ```
 
-Restart the server. Install a Piper voice from Characters & Settings. If a character has a take, the studio plays it first, then tries matching generated dialogue or the assigned server voice. Failed clips fall back to device speech. The speed control multiplies the character rate for synthesis. Device speech also uses character pitch. Piper caches WAVs by voice, rate and text. Voice models and sidecar JSON live in `voices/`. Browser voices vary by device and may use their vendor's online services. Piper requests contain dialogue in query strings. Disable access logging at both the application and proxy for private scripts.
+Restart the server. Install a Piper voice from Characters & Settings. If a character has a take, the studio plays it first, then tries matching generated dialogue or the assigned server voice. Failed clips fall back to device speech. Studio speed ranges from 0.80× to 1.40× in 0.05× steps. It multiplies the character rate. Changes apply immediately to recorded and generated clips, including previews, and on the next turn for synthesized speech. Response windows are independent of playback speed. Device speech also uses character pitch. Piper caches WAVs by voice, rate and text. Voice models and sidecar JSON live in `voices/`. Browser voices vary by device and may use their vendor's online services. Piper requests contain dialogue in query strings. Disable access logging at both the application and proxy for private scripts.
 
 ## Library and editing
 

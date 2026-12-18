@@ -2,6 +2,8 @@
 
 ## Phase 5 · Private cast playback
 
+- Fine-tune studio speed in 5% steps during clip playback. Previews now use the character rate too.
+
 - Added two MCP actions for saved Qwen3 profiles and a resumable batch renderer.
 - Added scene voice previews and generated clip playback, with a standard-speech bypass.
 - Kept personal recordings separate and invalidated stale dialogue when the script or voice changes.

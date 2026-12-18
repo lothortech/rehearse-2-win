@@ -84,7 +84,10 @@ function reset() {
       b.onclick = () => {
         stop();
         const a = (clip = new Audio(line.cast_audio));
-        a.playbackRate = +$("speed").value;
+        setClipSpeed(
+          a,
+          data.characters.find((c) => c.name === name)?.rate || 1,
+        );
         a.play().catch(() => warn("Preview unavailable."));
       };
       return b;
@@ -193,6 +196,14 @@ function stop() {
 function warn(msg) {
   $("note").textContent = msg;
 }
+function setClipSpeed(audio, rate) {
+  audio.dataset.baseRate = String(rate);
+  audio.preservesPitch = true;
+  audio.playbackRate = rate * Number($("speed").value);
+}
+$("speed").onchange = () => {
+  if (clip?.dataset.baseRate) setClipSpeed(clip, Number(clip.dataset.baseRate));
+};
 async function say(line, token) {
   if (!line || token !== generation) return;
   const text = stripDirections(line.text);
@@ -214,7 +225,8 @@ async function say(line, token) {
         : null;
   if (url && $("voice").value !== "device") {
     const audio = (clip = new Audio(url));
-    if (line.recording_path || generated) audio.playbackRate = speed;
+    if (line.recording_path || generated)
+      setClipSpeed(audio, character?.rate || 1);
     try {
       if ($("output").value && audio.setSinkId)
         await audio.setSinkId($("output").value);
