@@ -2,7 +2,7 @@
 
 ## First rehearsal
 
-Follow the [installation instructions](../README.md). Open **Rehearsal studio** at the top of the library or visit `/studio.html`. A direct link such as `/studio.html?script=1` selects a local database ID. Select a production, a scene and the role to practice. Changing the studio role only changes this rehearsal. In the main app, Characters & Settings changes saved role assignments.
+Follow the [installation instructions](../README.md). Open **Rehearsal studio** at the top of the library or visit `/studio.html`. A direct link such as `/studio.html?script=1` selects a local database ID. Selecting a scene updates the URL with its scene ID so you can bookmark a rehearsal or refresh after new voices arrive. Select a production, a scene and the role to practice. Changing the studio role only changes this rehearsal. In the main app, Characters & Settings changes saved role assignments.
 
 ![Desktop rehearsal showing the original demo](desktop.png)
 

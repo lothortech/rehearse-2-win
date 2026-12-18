@@ -44,6 +44,7 @@ async function load() {
   choices(
     $("scene"),
     data.scenes.map((s) => [s.id, s.title]),
+    new URLSearchParams(location.search).get("scene"),
   );
   choices(
     $("role"),
@@ -57,6 +58,11 @@ function reset() {
   pos = 0;
   history = [];
   $("results").replaceChildren();
+  const url = new URL(location.href);
+  url.searchParams.set("script", $("show").value);
+  if ($("scene").value) url.searchParams.set("scene", $("scene").value);
+  else url.searchParams.delete("scene");
+  window.history.replaceState(null, "", url);
   const lines = data.lines.filter((l) => l.scene_id === +$("scene").value);
   const dialogue = lines.filter((l) => l.kind === "dialogue");
   const ready = dialogue.filter((l) => l.cast_audio);
