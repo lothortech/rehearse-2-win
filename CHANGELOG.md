@@ -1,5 +1,11 @@
 # Changes
 
+## Phase 5 · Private cast playback
+
+- Added two MCP actions for saved Qwen3 profiles and a resumable batch renderer.
+- Added scene voice previews and generated clip playback, with a standard-speech bypass.
+- Kept personal recordings separate and invalidated stale dialogue when the script or voice changes.
+
 ## Phase 1 · Rehearsal studio preview
 
 - Added a separate responsive studio with role switching, Read, Drill, Run, staged hints, manual advancement, typed responses and end-of-scene comparison.

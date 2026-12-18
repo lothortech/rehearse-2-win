@@ -50,7 +50,7 @@ ln -s vosk-model-small-en-us-0.15 data/speech-model
 python -m pip install piper-tts
 ```
 
-Restart the server. Install a Piper voice from Characters & Settings. If a character has a take, the studio plays it first, then tries the assigned server voice when there is no take. Failed clips fall back to device speech. The speed control multiplies the character rate for synthesis. Device speech also uses character pitch. Piper caches WAVs by voice, rate and text. Voice models and sidecar JSON live in `voices/`. Browser voices vary by device and may use their vendor's online services. Piper requests contain dialogue in query strings. Disable access logging at both the application and proxy for private scripts.
+Restart the server. Install a Piper voice from Characters & Settings. If a character has a take, the studio plays it first, then tries matching generated dialogue or the assigned server voice. Failed clips fall back to device speech. The speed control multiplies the character rate for synthesis. Device speech also uses character pitch. Piper caches WAVs by voice, rate and text. Voice models and sidecar JSON live in `voices/`. Browser voices vary by device and may use their vendor's online services. Piper requests contain dialogue in query strings. Disable access logging at both the application and proxy for private scripts.
 
 ## Library and editing
 
@@ -103,4 +103,4 @@ python -m playwright install chromium
 
 Generate screenshots only from a clean demo database. In a dedicated demo checkout start the server on port 8317, then run `python tests/studio_browser.py` in another terminal. Set CHROMIUM_PATH if needed. The test runs with simulated capture at two viewport sizes. It cannot establish real microphone quality or physical device compatibility.
 
-Studio playback uses a generation counter to discard stale speech results on navigation. [Partner logic](../static/partner.mjs) adapts Thomas Bailey’s [Line Runner](https://github.com/tvbailey/line-learner) with permission. [Speech endpoint](../speech.py) loads a shared model on demand and creates a recognizer per request. [Voice MCP](voices.md) is an independent operator tool. No account support, production-grade offline sync, singing synthesis or automatic ComfyUI playback is included in this release.
+Studio playback uses a generation counter to discard stale speech results on navigation. [Partner logic](../static/partner.mjs) adapts Thomas Bailey’s [Line Runner](https://github.com/tvbailey/line-learner) with permission. [Speech endpoint](../speech.py) loads a shared model on demand and creates a recognizer per request. [Voice MCP](voices.md) is an independent operator tool. Generated cast clips are supported through the [private voice cache](voices.md). Accounts, offline sync and singing synthesis are still outside this release.

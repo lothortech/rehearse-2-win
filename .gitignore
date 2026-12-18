@@ -25,3 +25,7 @@ voices/
 scripts-private/
 backups/
 .pytest_cache/
+*.safetensors
+*.flac
+*.pcm
+*.ogg

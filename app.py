@@ -723,7 +723,7 @@ def get_script(script_id: int):
     finally:
         conn.close()
     return {"script": dict(script), "scenes": [dict(s) for s in scenes],
-            "characters": [dict(c) for c in chars], "lines": [dict(l) for l in lines]}
+            "characters": [dict(c) for c in chars], "lines": decorate([dict(l) for l in lines], script_id)}
 
 
 @app.patch("/api/scripts/{script_id}")
@@ -1059,6 +1059,8 @@ def seed_demo():
 
 seed_demo()
 
+from cast_audio import cast_router, decorate
+app.include_router(cast_router(get_db))
 from speech import router as speech_router
 app.include_router(speech_router)
 

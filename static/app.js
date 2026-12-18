@@ -127,7 +127,7 @@ async function runEngine() {
       } else {
         await sleep(autoGap(line) * 1000);
         if (settings.confirm && engine.running && !engine.promptFlag) {
-          await speak(line.text, line.character);
+          await playDialogue(line);
         }
         engine.promptFlag = false;
       }
@@ -135,7 +135,7 @@ async function runEngine() {
       // a stored take always wins over TTS, for any character
       await playRecording(line);
     } else {
-      await speak(line.text, line.character);
+      await playDialogue(line);
     }
     engine.count++;
     engine.idx++;
@@ -156,6 +156,21 @@ async function runEngine() {
     $('#rehearseStatus').textContent = 'Stopped.';
   }
   renderTicker();
+}
+
+async function playDialogue(line, force=false) {
+  if (line.cast_audio) {
+    const audio = engine.audio = new Audio(line.cast_audio);
+    try {
+      await new Promise((done, reject) => {
+        audio.onended = audio.onpause = done;
+        audio.onerror = reject;
+        audio.play().catch(reject);
+      });
+      return;
+    } catch { /* stale take: fall through to synthesis */ }
+  }
+  return speak(line.text.replace(/\([^)]*\)/g, ' '), line.character, force);
 }
 
 function playRecording(line) {
@@ -194,7 +209,7 @@ async function promptLine() {
   if (engine.audio) engine.audio.pause();
   engine.promptFlag = true;
   engine.idx = idx;
-  await speak(state.lines[idx].text, state.lines[idx].character, true);
+  await playDialogue(state.lines[idx], true);
   renderTicker();
 }
 

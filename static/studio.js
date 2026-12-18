@@ -58,6 +58,32 @@ function reset() {
   history = [];
   $("results").replaceChildren();
   const lines = data.lines.filter((l) => l.scene_id === +$("scene").value);
+  const dialogue = lines.filter((l) => l.kind === "dialogue");
+  const ready = dialogue.filter((l) => l.cast_audio);
+  $("coverage").textContent = ready.length
+    ? ready.length +
+      " of " +
+      dialogue.length +
+      " turns have generated voices. Personal takes play first."
+    : "Using recordings and speech synthesis.";
+  const samples = new Map();
+  for (const line of ready)
+    if (!samples.has(line.character)) samples.set(line.character, line);
+  $("samples").replaceChildren(
+    ...Array.from(samples, ([name, line]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = "▶ " + name;
+      b.title = line.cast_voice;
+      b.onclick = () => {
+        stop();
+        const a = (clip = new Audio(line.cast_audio));
+        a.playbackRate = +$("speed").value;
+        a.play().catch(() => warn("Preview unavailable."));
+      };
+      return b;
+    }),
+  );
   steps = [];
   let actions = [],
     previous = null;
@@ -167,19 +193,22 @@ async function say(line, token) {
   if (!text) return;
   const character = data.characters.find((c) => c.name === line.character);
   const speed = +$("speed").value * (character?.rate || 1);
+  const generated = $("voice").value === "auto" && line.cast_audio;
   const url = line.recording_path
     ? "/api/lines/" + line.id + "/audio"
-    : character?.server_voice
-      ? "/api/tts?" +
-        new URLSearchParams({
-          voice: character.server_voice,
-          text,
-          rate: speed,
-        })
-      : null;
-  if (url && $("voice").value === "auto") {
+    : generated
+      ? line.cast_audio
+      : character?.server_voice
+        ? "/api/tts?" +
+          new URLSearchParams({
+            voice: character.server_voice,
+            text,
+            rate: speed,
+          })
+        : null;
+  if (url && $("voice").value !== "device") {
     const audio = (clip = new Audio(url));
-    if (line.recording_path) audio.playbackRate = speed;
+    if (line.recording_path || generated) audio.playbackRate = speed;
     try {
       if ($("output").value && audio.setSinkId)
         await audio.setSinkId($("output").value);
@@ -406,6 +435,7 @@ async function hint() {
     {
       ...step.line,
       recording_path: null,
+      cast_audio: hints >= 2 ? step.line.cast_audio : null,
       text: promptText(stripDirections(step.line.text), hints),
     },
     token,

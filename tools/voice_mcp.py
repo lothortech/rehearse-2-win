@@ -1,5 +1,6 @@
 """Narrow stdio interface to one operator-configured ComfyUI host."""
 import os
+import re
 from uuid import UUID, uuid4
 
 import httpx
@@ -50,12 +51,67 @@ def generate_voice(text: str, speaker: str, direction: str = "") -> str:
         "3": {"class_type": "SaveAudio", "inputs": {
             "audio": ["2", 0], "filename_prefix": "rehearsal/" + uuid4().hex}},
     }
+    return submit(graph)
+
+
+def submit(graph):
     response = httpx.post(base + "/prompt", json={"prompt": graph},
                           timeout=30, trust_env=False)
     response.raise_for_status()
     job = str(UUID(response.json()["prompt_id"]))
     jobs.add(job)
     return job
+
+
+def base_node():
+    return {"class_type": "Qwen3Loader", "inputs": {
+        "repo_id": "Qwen/Qwen3-TTS-12Hz-1.7B-Base", "source": "HuggingFace",
+        "precision": "bf16", "attention": "auto"}}
+
+
+@mcp.tool()
+def list_profiles() -> list[str]:
+    """List named rehearsal profiles saved on this ComfyUI server."""
+    info = get("/object_info/Qwen3LoadPrompt")
+    names = info["Qwen3LoadPrompt"]["input"]["required"]["prompt_file"][0]
+    return [n.removesuffix(".safetensors") for n in names
+            if re.fullmatch(r"ll_[a-z0-9_]{1,64}\.safetensors", n)]
+
+
+def prepare_profile(name, reference, transcript):
+    """Operator-only setup from a local, approved reference in input/llvoices."""
+    if not re.fullmatch(r"ll_[a-z0-9_]{1,64}", name) or name in list_profiles():
+        raise ValueError("Use a new ll_ profile name")
+    if not re.fullmatch(r"[a-z0-9_]+\.wav", reference) or not transcript.strip():
+        raise ValueError("Expected a WAV basename and exact transcript")
+    return submit({
+        "1": base_node(),
+        "2": {"class_type": "LoadAudio", "inputs": {"audio": "llvoices/" + reference}},
+        "3": {"class_type": "Qwen3PromptMaker", "inputs": {
+            "model": ["1", 0], "ref_audio": ["2", 0], "ref_text": transcript}},
+        "4": {"class_type": "Qwen3SavePrompt", "inputs": {
+            "prompt": ["3", 0], "filename": name}},
+    })
+
+
+@mcp.tool()
+def render_profile(text: str, profile: str, seed: int = 42) -> str:
+    """Render one English turn using an existing rehearsal profile."""
+    if not text.strip() or len(text) > 1200 or not 1 <= seed <= 2147483647:
+        raise ValueError("Invalid text length or seed")
+    if profile not in list_profiles():
+        raise ValueError("Choose a saved rehearsal profile")
+    return submit({
+        "1": base_node(),
+        "4": {"class_type": "Qwen3LoadPrompt", "inputs": {
+            "prompt_file": profile + ".safetensors"}},
+        "2": {"class_type": "Qwen3VoiceClone", "inputs": {
+            "model": ["1", 0], "prompt": ["4", 0], "language": "English",
+            "text": text, "seed": seed,
+            "max_new_tokens": min(2048, max(128, len(text.split()) * 14 + 64))}},
+        "3": {"class_type": "SaveAudio", "inputs": {
+            "audio": ["2", 0], "filename_prefix": "rehearsal/" + uuid4().hex}},
+    })
 
 
 @mcp.tool()

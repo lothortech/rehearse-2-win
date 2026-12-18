@@ -55,6 +55,7 @@
           <label
             >Playback<select id="voice">
               <option value="auto">Cast voices &amp; recordings</option>
+              <option value="fallback">Recordings &amp; standard speech</option>
               <option value="device">Device voice</option>
             </select></label
           >
@@ -93,6 +94,11 @@
           transcription. Test stays in the browser. Stop releases the
           microphone. Device speech uses your system output.
         </p>
+      </details>
+      <details>
+        <summary>Cast voices</summary>
+        <p id="coverage"></p>
+        <div id="samples"></div>
       </details>
       <form hidden>
         <input

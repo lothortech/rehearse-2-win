@@ -222,3 +222,8 @@ meter {
     display: none;
   }
 }
+#samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
