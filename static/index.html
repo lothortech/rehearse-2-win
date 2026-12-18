@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Line Learner</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>🎭 Line Learner</h1>
+    <select id="scriptSelect" aria-label="Script"></select>
+    <span id="roleChip" class="role-chip"></span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="rehearse">Rehearse</button>
+    <button class="tab-btn" data-tab="script">Script</button>
+    <button class="tab-btn" data-tab="builder">Builder</button>
+    <button class="tab-btn" data-tab="quiz">Quiz</button>
+    <button class="tab-btn" data-tab="cards">Flashcards</button>
+    <button class="tab-btn" data-tab="progress">Progress</button>
+    <button class="tab-btn" data-tab="settings">Characters &amp; Settings</button>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-head">Scenes</div>
+      <div id="sceneList"></div>
+      <div class="sidebar-head">Quick filters</div>
+      <label class="chk"><input type="checkbox" id="onlyMineFilter"> Show only my lines</label>
+      <label class="chk"><input type="checkbox" id="progressiveReveal"> Progressive reveal of my lines</label>
+    </aside>
+
+    <main>
+      <!-- REHEARSE -->
+      <section class="tab active" id="tab-rehearse">
+        <div class="transport">
+          <button id="playBtn" class="big-play">▶ Play</button>
+          <button id="backBtn" title="Rewind one line">⏮ −1</button>
+          <button id="back10Btn" title="Rewind 10 lines">⏮ −10</button>
+          <button id="nextBtn" title="Skip one line">⏭ +1</button>
+          <button id="promptBtn" class="prompt-btn" title="Hear my line if I forget">🔊 PROMPT</button>
+        </div>
+        <div class="range-row">
+          <label>Loop range
+            <select id="rangeSelect">
+              <option value="all">Whole script</option>
+              <option value="scene">Selected scene</option>
+              <option value="fromHere">From current line to end</option>
+            </select>
+          </label>
+          <label class="chk"><input type="checkbox" id="loopChk"> Loop until stopped</label>
+        </div>
+        <div class="gap-row">
+          <label>Gap for my lines (sec) <input type="number" id="gapInput" min="1" max="60" value="4"></label>
+          <label class="chk"><input type="checkbox" id="confirmChk"> Play my line after the gap (confirmation)</label>
+          <label class="chk"><input type="checkbox" id="directionsChk"> Speak stage directions</label>
+        </div>
+        <div id="ticker" class="ticker" aria-live="polite"></div>
+        <div id="rehearseStatus" class="status"></div>
+        <p class="hint">Keyboard: Space = play/pause · P = prompt · N = next line · B = back one line</p>
+      </section>
+
+      <!-- SCRIPT -->
+      <section class="tab" id="tab-script">
+        <div class="setup-panel">
+          <h2>Setup assistant</h2>
+          <p id="setupStats" class="hint"></p>
+          <button id="aiCheckBtn" class="action">Run AI script check</button>
+          <div id="aiCheckResult"></div>
+        </div>
+        <div id="scriptView"></div>
+      </section>
+
+      <section class="tab" id="tab-builder">
+        <h2>Manual script builder</h2>
+        <p class="hint">Create a new script or edit the selected script. Changes are saved individually.</p>
+        <div id="builderStatus" role="status" aria-live="polite"></div>
+        <details class="builder-panel" id="builderCreatePanel">
+          <summary>Create a new script</summary>
+          <form id="builderCreate">
+            <label>Title <input name="title" required></label>
+            <label>Cast (one name per line, or comma-separated) <textarea name="cast" rows="3"></textarea></label>
+            <label>Scene titles (one per line) <textarea name="scenes" rows="3"></textarea></label>
+            <button>Create script</button>
+          </form>
+        </details>
+        <div id="builderWorkspace">
+          <h3 id="builderTitle"></h3>
+          <div class="builder-grid">
+            <form id="builderCast" class="builder-panel"><label>Add character <input name="name" required></label><button>Add character</button></form>
+            <form id="builderScenes" class="builder-panel"><label>Add or import scene titles (one per line) <textarea name="titles" rows="3" required></textarea></label><button>Add scenes</button></form>
+          </div>
+          <label class="builder-select">Scene <select id="builderScene" aria-label="Builder scene"></select></label>
+          <h3 id="builderSceneHeading" aria-live="polite"></h3>
+          <div id="builderLines"></div>
+          <form id="builderAddLine" class="builder-panel">
+            <h3>Add a line</h3>
+            <label>Kind <select name="kind"><option value="dialogue">Dialogue</option><option value="direction">Stage direction</option></select></label>
+            <label>Character <select name="character"></select></label>
+            <label>Text <textarea name="text" rows="3" required></textarea></label>
+            <button>Add line</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section class="tab" id="tab-quiz">
+        <div class="quiz-head">
+          <label>Quiz scene
+            <select id="quizSceneSelect"></select>
+          </label>
+          <button id="quizStartBtn">Start quiz</button>
+          <span id="quizScore" class="status"></span>
+        </div>
+        <div id="quizCard" class="quiz-card">
+          <p class="hint">Quiz mode reads the cue line before your line, then asks you to type your line from memory. Correct answers feed your spaced-repetition schedule.</p>
+        </div>
+      </section>
+
+      <!-- FLASHCARDS -->
+      <section class="tab" id="tab-cards">
+        <div id="cardArea" class="quiz-card"></div>
+      </section>
+
+      <!-- PROGRESS -->
+      <section class="tab" id="tab-progress">
+        <div id="progressArea"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="tab" id="tab-settings">
+        <h2>Characters</h2>
+        <p class="hint">Pick which character is <strong>you</strong>. Give every other character a voice, pitch, and speed so their lines sound distinct.</p>
+        <div id="characterTable"></div>
+
+        <h2>Get more server voices</h2>
+        <p class="hint">Piper neural voices from the rhasspy catalog. Download one and it joins the ⚡ dropdown and the auto-assign pool.</p>
+        <div class="voice-manager">
+          <input type="text" id="voiceSearch" placeholder="filter (e.g. ryan, female, low)">
+          <button id="voiceCatalog">Load voice catalog</button>
+          <div id="remoteVoices"></div>
+        </div>
+
+        <h2>Import a script</h2>
+        <form id="importForm">
+          <label>Title <input type="text" id="importTitle" placeholder="e.g. The Last Lantern — production copy"></label>
+          <label>Your role <input type="text" id="importMe" placeholder="e.g. MIRA"></label>
+          <label>Cast list (optional, comma-separated) <input type="text" id="importCast" placeholder="OTIS, PIP, SOL, MIRA, ..."></label>
+          <label>Paste script text
+            <textarea id="importText" rows="10" placeholder="Paste the script here..."></textarea>
+          </label>
+          <label>Or upload a file (.txt, .md, .pdf, .docx)
+            <input type="file" id="importFile" accept=".txt,.md,.fountain,.pdf,.docx">
+          </label>
+          <button type="submit">Create script</button>
+        </form>
+
+        <h2>Data</h2>
+        <button id="exportBtn">Export script + progress (JSON)</button>
+        <button id="deleteBtn">Delete current script</button>
+        <p class="hint">Recording your own voice needs a secure (HTTPS) origin — behind your nginx proxy with a certificate, the 🎤 buttons light up. Until then, TTS covers everything.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js?v=20261210-2"></script>
+  <script src="builder.js?v=20261209-1"></script>
+</body>
+</html>
