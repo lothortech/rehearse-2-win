@@ -1,0 +1,12 @@
+# Changes
+
+## Phase 1 · Rehearsal studio preview
+
+- Added a separate responsive studio with role switching, Read, Drill, Run, staged hints, manual advancement, typed responses and end-of-scene comparison.
+- Adapted Line Runner comparison and timing logic. Added optional self-hosted Vosk transcription, microphone meter, device selectors, echo cancellation and pause settings.
+- Added an optional Qwen3 ComfyUI MCP adapter, operator guides, screenshots and tests. The adapter is separate from playback.
+- Preserved the original library, SQLite schema, saved roles and recordings. No user migration is required.
+
+## Initial public baseline
+
+- Published the library, editor, rehearsal controls, quiz and spaced review with The Last Lantern in Markdown and plain text.

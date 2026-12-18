@@ -1059,4 +1059,7 @@ def seed_demo():
 
 seed_demo()
 
+from speech import router as speech_router
+app.include_router(speech_router)
+
 app.mount("/", StaticFiles(directory=BASE / "static", html=True), name="static")

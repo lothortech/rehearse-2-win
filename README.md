@@ -1,5 +1,9 @@
 # Line Learner
 
+**[Rehearsal studio guide](docs/guide.md) · [Voice MCP](docs/voices.md) · [Changes](CHANGELOG.md)**
+
+![Line Learner rehearsal studio](docs/desktop.png)
+
 A self-hosted rehearsal app for actors. Pick a role, hear the rest of the cast through browser speech, and practice your lines in the gaps. Record a take, loop a scene, quiz yourself, or review flashcards.
 
 ## Try it locally

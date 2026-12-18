@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rehearsal studio · Line Learner</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header>
+      <a href="/">‹ &nbsp; Line Learner</a><span>REHEARSAL STUDIO</span>
+    </header>
+    <main>
+      <div class="selectors">
+        <label>Production<select id="show"></select></label
+        ><label>Scene<select id="scene"></select></label
+        ><label>My role<select id="role"></select></label>
+      </div>
+      <nav aria-label="Practice mode">
+        <button data-mode="Read">Read</button
+        ><button data-mode="Drill">Drill</button
+        ><button data-mode="Run">Run</button>
+      </nav>
+      <section>
+        <div class="row">
+          <strong id="status" role="status">Loading…</strong
+          ><span id="count"></span>
+        </div>
+        <progress id="progress" value="0" max="1"></progress>
+        <div id="cue"></div>
+        <div id="action"></div>
+        <div id="line"></div>
+      </section>
+      <div class="controls">
+        <button id="prev">‹ Back</button><button id="go">Start</button
+        ><button id="hint">Line</button><button id="next">Next ›</button
+        ><button id="stop">Stop</button>
+      </div>
+      <p id="note" role="status"></p>
+      <details>
+        <summary>Microphone &amp; playback</summary>
+        <div class="selectors">
+          <label
+            >Run response<select id="response">
+              <option value="manual">Tap Next</option>
+              <option value="mic">Listen on my server</option>
+              <option value="type">Type a response</option>
+            </select></label
+          >
+          <label
+            >Microphone<select id="input">
+              <option value="">System default</option>
+            </select></label
+          >
+          <label
+            >Playback<select id="voice">
+              <option value="auto">Cast voices &amp; recordings</option>
+              <option value="device">Device voice</option>
+            </select></label
+          >
+          <label
+            >Output for clips<select id="output">
+              <option value="">System default</option>
+            </select></label
+          >
+          <label
+            >Speed<select id="speed">
+              <option>0.8</option>
+              <option selected>1</option>
+              <option>1.2</option>
+            </select></label
+          >
+          <label
+            >Pause tolerance<select id="gap">
+              <option value="1300">Short</option>
+              <option value="2600" selected>Standard</option>
+              <option value="5000">Dramatic</option>
+            </select></label
+          >
+        </div>
+        <label
+          ><input id="echo" type="checkbox" checked /> Echo cancellation</label
+        >
+        <label
+          ><input id="confirm" type="checkbox" /> Read my line after a
+          drill</label
+        >
+        <button id="check">Test microphone</button>
+        <meter id="meter" min="0" max="1" value="0"></meter>
+        <p>
+          Say “Please give me my line” during your turn for a hint. Run sends
+          speech during your turns to this Line Learner server for
+          transcription. Test stays in the browser. Stop releases the
+          microphone. Device speech uses your system output.
+        </p>
+      </details>
+      <form hidden>
+        <input
+          id="typed"
+          placeholder="Type your line or a command"
+          aria-label="Response"
+          required
+        /><button>Submit</button>
+      </form>
+      <div id="results"></div>
+      <footer>
+        Space · start / pause &nbsp; P · line &nbsp; ← / → · move &nbsp; Esc ·
+        stop
+      </footer>
+    </main>
+    <script type="module" src="studio.js"></script>
+  </body>
+</html>
