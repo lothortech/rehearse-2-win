@@ -227,3 +227,4 @@ meter {
   flex-wrap: wrap;
   gap: 8px;
 }
+nav[hidden] { display: none; }

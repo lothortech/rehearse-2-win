@@ -48,13 +48,24 @@ async function load() {
   );
   choices(
     $("role"),
-    data.characters.map((c) => [c.name, c.name]),
-    data.characters.find((c) => c.is_me)?.name,
+    [...data.characters.map((c) => [c.name, c.name]), ["", "None — Listen"]],
+    new URLSearchParams(location.search).has("listen") ? "" : data.characters.find((c) => c.is_me)?.name,
   );
+  const missing = data.lines.filter(l => l.kind === "dialogue" && !l.cast_audio && !l.recording_path);
+  $("clipsOnly").checked = data.lines.some(l => l.cast_audio) &&
+    missing.every(l => stripDirections(l.text) === stripDirections(l.text).toUpperCase());
   reset();
 }
 function reset() {
+  const start = $("scene").value;
   stop();
+  $("scene").value = start;
+  const listen = $("role").value === "";
+  if (listen) mode = "Listen";
+  else if (mode === "Listen") mode = "Read";
+  document.querySelector("nav").hidden = listen;
+  $("listenOptions").hidden = !listen;
+  $("hint").disabled = listen;
   pos = 0;
   history = [];
   $("results").replaceChildren();
@@ -62,8 +73,12 @@ function reset() {
   url.searchParams.set("script", $("show").value);
   if ($("scene").value) url.searchParams.set("scene", $("scene").value);
   else url.searchParams.delete("scene");
+  if (listen) url.searchParams.set("listen", "1");
+  else url.searchParams.delete("listen");
   window.history.replaceState(null, "", url);
-  const lines = data.lines.filter((l) => l.scene_id === +$("scene").value);
+  const sceneIds = data.scenes.map(s => s.id);
+  const range = new Set(listen ? sceneIds.slice(sceneIds.indexOf(+start)) : [+start]);
+  const lines = data.lines.filter(l => range.has(l.scene_id));
   const dialogue = lines.filter((l) => l.kind === "dialogue");
   const ready = dialogue.filter((l) => l.cast_audio);
   $("coverage").textContent = ready.length
@@ -101,6 +116,12 @@ function reset() {
       actions.push(line.text);
       continue;
     }
+    if (listen) {
+      if (!$("clipsOnly").checked || line.cast_audio || line.recording_path)
+        steps.push({ line, mine: false, actions });
+      actions = [];
+      continue;
+    }
     const mine = line.character === $("role").value;
     if (mode === "Run" || mine) steps.push({ line, mine, previous, actions });
     previous = line;
@@ -121,6 +142,8 @@ function paint(el, who, text) {
 }
 function draw() {
   const step = steps[pos];
+  if (mode === "Listen" && step && $("scene").value !== String(step.line.scene_id))
+    $("scene").value = step.line.scene_id;
   $("go").textContent = running
     ? "Pause"
     : mode === "Read"
@@ -128,7 +151,7 @@ function draw() {
       : "Start";
   $("status").textContent = !step
     ? steps.length
-      ? "Scene complete"
+      ? mode === "Listen" ? "Show complete" : "Scene complete"
       : "No turns here"
     : waiting
       ? "Your turn"
@@ -421,7 +444,7 @@ async function play() {
         else w.release();
       })
       .catch(() => {});
-  if (mode !== "Run") await say(step.previous, token);
+  if (mode !== "Run" && mode !== "Listen") await say(step.previous, token);
   if (token !== generation) return;
   if (mode === "Read") {
     await say(step.line, token);
@@ -531,7 +554,7 @@ form.onsubmit = (e) => {
   }
 };
 $("show").onchange = () => load().catch((e) => warn(e.message));
-$("scene").onchange = $("role").onchange = reset;
+$("clipsOnly").onchange = $("scene").onchange = $("role").onchange = reset;
 for (const key of ["response", "input", "echo"]) $(key).onchange = stop;
 document.querySelectorAll("[data-mode]").forEach(
   (b) =>

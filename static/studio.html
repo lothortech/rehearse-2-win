@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Rehearsal studio · Line Learner</title>
-    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="studio.css?v=listen1" />
   </head>
   <body>
     <header>
@@ -21,6 +21,10 @@
         ><button data-mode="Drill">Drill</button
         ><button data-mode="Run">Run</button>
       </nav>
+      <div id="listenOptions" hidden>
+        <p>Listen from this scene through the end of the show.</p>
+        <label><input id="clipsOnly" type="checkbox" /> Only turns with cast audio or recordings</label>
+      </div>
       <section>
         <div class="row">
           <strong id="status" role="status">Loading…</strong
@@ -124,6 +128,6 @@
         stop
       </footer>
     </main>
-    <script type="module" src="studio.js"></script>
+    <script type="module" src="studio.js?v=listen1"></script>
   </body>
 </html>
