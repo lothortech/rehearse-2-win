@@ -65,6 +65,7 @@ function reset() {
   else if (mode === "Listen") mode = "Read";
   document.querySelector("nav").hidden = listen;
   $("listenOptions").hidden = !listen;
+  $("lineStyle").hidden = listen;
   $("hint").disabled = listen;
   pos = 0;
   history = [];
@@ -574,6 +575,20 @@ document.addEventListener("keydown", (e) => {
     $(key).click();
   }
 });
+for (const id of ["lineSize", "lineWeight"]) {
+  const control = $(id);
+  const key = "studio." + id;
+  try {
+    const saved = localStorage.getItem(key);
+    if ([...control.options].some(o => o.value === saved)) control.value = saved;
+  } catch { /* Storage may be disabled in private browsing. */ }
+  const apply = () => $("line").style.setProperty("--" + id, control.value);
+  apply();
+  control.onchange = () => {
+    apply();
+    try { localStorage.setItem(key, control.value); } catch { /* Session only. */ }
+  };
+}
 window.addEventListener("pagehide", stop);
 try {
   const shows = await get("scripts");

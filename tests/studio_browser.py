@@ -19,7 +19,16 @@ with sync_playwright() as p:
         page.wait_for_selector('#line b')
         assert page.input_value('#scene')==selected
         page.select_option('#scene',index=0)
-        page.locator('summary').first.click()
+        page.click('#lineStyle summary')
+        cue_size = page.locator('#cue').evaluate('el => getComputedStyle(el).fontSize')
+        page.select_option('#lineSize', '2')
+        page.select_option('#lineWeight', '400')
+        assert page.locator('#cue').evaluate('el => getComputedStyle(el).fontSize') == cue_size
+        page.reload()
+        page.wait_for_selector('#line b')
+        assert page.input_value('#lineSize') == '2'
+        assert page.locator('#line').evaluate('el => getComputedStyle(el).fontWeight') == '400'
+        page.get_by_text('Microphone & playback', exact=True).click()
         page.click('#check')
         page.wait_for_function("document.querySelector('#check').textContent==='End test'")
         page.wait_for_function("document.querySelector('meter').value>0")

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Rehearsal studio · Line Learner</title>
-    <link rel="stylesheet" href="studio.css?v=listen1" />
+    <link rel="stylesheet" href="studio.css?v=type2" />
   </head>
   <body>
     <header>
@@ -25,6 +25,25 @@
         <p>Listen from this scene through the end of the show.</p>
         <label><input id="clipsOnly" type="checkbox" /> Only turns with cast audio or recordings</label>
       </div>
+      <details id="lineStyle">
+        <summary>My line appearance</summary>
+        <div class="typeOptions">
+          <label>Text size
+            <select id="lineSize">
+              <option value="1">Original</option>
+              <option value="1.25" selected>Large · 125%</option>
+              <option value="1.5">Larger · 150%</option>
+              <option value="2">Largest · 200%</option>
+            </select>
+          </label>
+          <label>Weight
+            <select id="lineWeight">
+              <option value="400">Regular</option>
+              <option value="700" selected>Bold</option>
+            </select>
+          </label>
+        </div>
+      </details>
       <section>
         <div class="row">
           <strong id="status" role="status">Loading…</strong
@@ -128,6 +147,6 @@
         stop
       </footer>
     </main>
-    <script type="module" src="studio.js?v=listen1"></script>
+    <script type="module" src="studio.js?v=type2"></script>
   </body>
 </html>

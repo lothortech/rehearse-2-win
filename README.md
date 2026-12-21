@@ -39,3 +39,7 @@ Run `python -m pip install pytest httpx` and then `python -m pytest -q`. The opt
 Choose the starting scene in Rehearsal Studio, select **None — Listen** under **My role**, and press **Start**. Playback continues through the remaining scenes without requesting a microphone or waiting for responses. Stage directions appear on screen. Back and Next cross scene boundaries. Pause and resume replay the current turn. Choose a character to return to Read mode.
 
 **Only turns with cast audio or recordings** skips turns without saved audio. It starts checked when the show has generated voices and all uncovered lines are uppercase, a common musical script convention. Uncheck it to include uncovered turns using speech synthesis. The filter checks audio availability, so an unvoiced spoken line can also be skipped. Add `&listen=1` to a studio link that already contains a script and scene to open in listening mode.
+
+### Make your lines easier to read
+
+Select a role and open **My line appearance** below the practice modes. Choose 100%, 125%, 150%, or 200% and Regular or Bold. Your lines and revealed hints default to 125% bold. Cue text and stage directions keep their original styling. Settings are stored in this browser when local storage is available.

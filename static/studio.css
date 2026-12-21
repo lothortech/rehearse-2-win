@@ -116,6 +116,8 @@ b {
   margin: 22px 0 8px;
 }
 #line {
+  font-size: calc(clamp(22px, 3vw, 32px) * var(--lineSize, 1.25));
+  font-weight: var(--lineWeight, 700);
   border-top: 1px solid #cbcfc3;
   margin-top: 20px;
 }
@@ -204,7 +206,7 @@ meter {
     letter-spacing: 0;
   }
   #line {
-    font-size: 24px;
+    font-size: calc(24px * var(--lineSize, 1.25));
   }
 }
 @media (max-width: 640px) {
@@ -228,3 +230,17 @@ meter {
   gap: 8px;
 }
 nav[hidden] { display: none; }
+
+#lineStyle {
+  padding: 0 0 14px;
+  border: 0;
+}
+.typeOptions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.typeOptions select {
+  padding-inline: 8px;
+}
