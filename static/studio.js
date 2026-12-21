@@ -41,6 +41,9 @@ async function load() {
   const next = await get("scripts/" + $("show").value);
   if (id !== request) return;
   data = next;
+  const params = new URLSearchParams(location.search);
+  const listening = params.has("listen");
+  if (listening) mode = "Listen";
   choices(
     $("scene"),
     data.scenes.map((s) => [s.id, s.title]),
@@ -49,7 +52,7 @@ async function load() {
   choices(
     $("role"),
     [...data.characters.map((c) => [c.name, c.name]), ["", "None — Listen"]],
-    new URLSearchParams(location.search).has("listen") ? "" : data.characters.find((c) => c.is_me)?.name,
+    listening ? (params.get("role") || "") : data.characters.find((c) => c.is_me)?.name,
   );
   const missing = data.lines.filter(l => l.kind === "dialogue" && !l.cast_audio && !l.recording_path);
   $("clipsOnly").checked = data.lines.some(l => l.cast_audio) &&
@@ -60,12 +63,14 @@ function reset() {
   const start = $("scene").value;
   stop();
   $("scene").value = start;
-  const listen = $("role").value === "";
-  if (listen) mode = "Listen";
-  else if (mode === "Listen") mode = "Read";
-  document.querySelector("nav").hidden = listen;
+  const role = $("role").value;
+  if (!role) mode = "Listen";
+  const listen = mode === "Listen";
+  document.querySelector("nav").hidden = !role;
   $("listenOptions").hidden = !listen;
-  $("lineStyle").hidden = listen;
+  $("listenRole").textContent = listen && role
+    ? "Your lines play aloud and are highlighted." : "";
+  $("lineStyle").hidden = !role;
   $("hint").disabled = listen;
   pos = 0;
   history = [];
@@ -76,6 +81,8 @@ function reset() {
   else url.searchParams.delete("scene");
   if (listen) url.searchParams.set("listen", "1");
   else url.searchParams.delete("listen");
+  if (listen && role) url.searchParams.set("role", role);
+  else url.searchParams.delete("role");
   window.history.replaceState(null, "", url);
   const sceneIds = data.scenes.map(s => s.id);
   const range = new Set(listen ? sceneIds.slice(sceneIds.indexOf(+start)) : [+start]);
@@ -165,7 +172,10 @@ function draw() {
     Math.min(pos + 1, steps.length) + " / " + steps.length;
   $("progress").max = steps.length || 1;
   $("progress").value = Math.min(pos + 1, steps.length);
-  const cue = step?.mine ? step.previous : step?.line;
+  const highlighted = mode === "Listen" && !!$("role").value &&
+    step?.line.character === $("role").value;
+  $("line").classList.toggle("highlighted", highlighted);
+  const cue = highlighted ? null : step?.mine ? step.previous : step?.line;
   paint($("cue"), cue?.character, cue?.text);
   $("action").textContent = step
     ? [
@@ -178,7 +188,7 @@ function draw() {
   paint(
     $("line"),
     $("role").value,
-    step?.mine
+    highlighted ? step.line.text : step?.mine
       ? mode === "Read"
         ? step.line.text
         : hints
@@ -555,7 +565,11 @@ form.onsubmit = (e) => {
   }
 };
 $("show").onchange = () => load().catch((e) => warn(e.message));
-$("clipsOnly").onchange = $("scene").onchange = $("role").onchange = reset;
+$("clipsOnly").onchange = $("scene").onchange = reset;
+$("role").onchange = () => {
+  if (document.querySelector("nav").hidden && $("role").value) mode = "Read";
+  reset();
+};
 for (const key of ["response", "input", "echo"]) $(key).onchange = stop;
 document.querySelectorAll("[data-mode]").forEach(
   (b) =>

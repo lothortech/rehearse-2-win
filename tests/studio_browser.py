@@ -13,6 +13,18 @@ with sync_playwright() as p:
         assert 'seven years' in page.inner_text('#line')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.screenshot(path=f'docs/{label}.png',full_page=True)
+        role = page.input_value('#role')
+        page.click('[data-mode="Listen"]')
+        page.reload()
+        page.wait_for_selector('[data-mode="Listen"][aria-pressed="true"]')
+        assert page.input_value('#role') == role
+        for _ in range(20):
+            if page.is_visible('#line.highlighted'):
+                break
+            page.click('#next')
+        assert 'seven years' in page.inner_text('#line.highlighted')
+        assert not page.inner_text('#cue')
+        page.click('[data-mode="Read"]')
         page.select_option('#scene',index=1)
         selected=page.input_value('#scene')
         page.reload()

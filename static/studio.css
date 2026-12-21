@@ -244,3 +244,15 @@ nav[hidden] { display: none; }
 .typeOptions select {
   padding-inline: 8px;
 }
+#line.highlighted {
+  background: #ffebaa;
+  border: 0;
+  border-left: 5px solid #966415;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-top: 14px;
+}
+#line.highlighted b {
+  margin-top: 0;
+  color: #69440b;
+}
