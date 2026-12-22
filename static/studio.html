@@ -4,11 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Rehearsal studio · Line Learner</title>
-    <link rel="stylesheet" href="studio.css?v=listen3" />
+    <link rel="stylesheet" href="studio.css?v=cast2" />
   </head>
   <body>
     <header>
-      <a href="/">‹ &nbsp; Line Learner</a><a id="openScenes" href="/scenes.html">Scenes →</a>
+      <a id="ownerHome" href="/">‹ &nbsp; Line Learner</a><a id="openScenes" href="/scenes.html">Scenes →</a>
+      <a id="password" hidden href="/password">Change password</a>
+      <form id="logout" hidden action="/logout" method="post"><button>Sign out</button></form>
     </header>
     <main>
       <div class="selectors">
@@ -134,7 +136,7 @@
         <p id="coverage"></p>
         <div id="samples"></div>
       </details>
-      <form hidden>
+      <form id="answerForm" hidden>
         <input
           id="typed"
           placeholder="Type your line or a command"

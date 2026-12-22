@@ -53,3 +53,7 @@ details label { padding:5px 0 }
 .signin input { color:#203432; background:#faf5e9; border:0; border-radius:8px }
 #invalid { display:none; color:#ffd381 }
 #invalid:target { display:block }
+.signin .feedback { display:none; color:#ffd381 }
+.signin .feedback:target { display:block }
+#changed:target { color:#aff1d1 }
+header { flex-wrap:wrap }

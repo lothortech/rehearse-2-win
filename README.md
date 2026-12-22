@@ -55,3 +55,26 @@ Tap **Play** or any playable line to start there. Playback automatically reads y
 ### Separate guest access
 
 See [Guest deployment](docs/guest.md) for the standalone read-only service, account creation, NGINX configuration and revocation. Keep the owner service off the public internet.
+
+### Shared lines and rehearsal roles
+
+Scenes and Studio use the same role list. A combined speaker label keeps its text, line ID, speaker credit and audio. Each participating actor sees that turn once in their own part. Read, Drill, Run and Listen all use the same assignments. The full scene still plays each turn once. Group membership changes which turns are highlighted, including unvoiced music. It does not create a separate vocal track for each singer.
+
+Named lists accept commas, ampersands, plus signs, standalone “and” and period-space separators. Configure production-specific assignments in a private copy of `static/role-groups.json` on each host. Use the production ID as a key. Example for a fictional production follows.
+
+```json
+{
+  "1": {
+    "groups": {
+      "GIRLS": ["MIRA", "KAY", "FEMALE ENSEMBLE"],
+      "THE GIRLS": ["MIRA", "KAY", "FEMALE ENSEMBLE"],
+      "ALL GIRLS": ["MIRA", "KAY", "FEMALE ENSEMBLE"]
+    },
+    "labels": {"MIRA KAY": ["MIRA", "KAY"]},
+    "ensemble": ["FEMALE ENSEMBLE", "MALE ENSEMBLE"],
+    "all": "scene"
+  }
+}
+```
+
+Groups map exact labels to individual names. Labels can correct ambiguous OCR speaker tags before group expansion. With scene scope, ALL includes roles identified in that scene and the configured ensemble. ALL BUT excludes the named role. The reader cannot infer a silent entrance or an actor doubling in a second part. Check ensemble assignments against your own blocking. Keep show-specific configuration outside public commits.

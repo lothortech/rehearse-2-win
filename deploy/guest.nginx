@@ -5,6 +5,16 @@ server {
     client_max_body_size 8k;
     add_header X-Frame-Options DENY always;
     add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+    location = /api/speech {
+        client_max_body_size 960000;
+        proxy_request_buffering off;
+        proxy_http_version 1.1;
+        proxy_pass http://GUEST_BIND:8093;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_cache off;
+        proxy_buffering off;
+    }
     location / {
         proxy_pass http://GUEST_BIND:8093;
         proxy_set_header Host $host;

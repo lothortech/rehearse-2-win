@@ -256,3 +256,10 @@ nav[hidden] { display: none; }
   margin-top: 0;
   color: #69440b;
 }
+header { flex-wrap:wrap }
+header [hidden], .selectors [hidden] { display:none }
+header form button { font-size:14px }
+@media (max-width:480px) {
+  header { font-size:14px }
+  header form button { padding:6px 9px }
+}

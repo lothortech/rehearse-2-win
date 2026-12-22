@@ -7,7 +7,9 @@ import {
   lineEndHeard,
 } from "./partner.mjs";
 const $ = (id) => document.getElementById(id);
-const form = document.querySelector("form");
+import { rolesFor } from "./roles.mjs?v=cast2";
+let roles;
+const form = $("answerForm");
 let data,
   steps = [],
   pos = 0,
@@ -32,6 +34,7 @@ function choices(el, pairs, value) {
 }
 async function get(path) {
   const res = await fetch("/api/" + path);
+  if (res.status === 401) location.replace("/login");
   if (!res.ok) throw Error("Could not load " + path);
   return res.json();
 }
@@ -40,7 +43,13 @@ async function load() {
   const id = ++request;
   const next = await get("scripts/" + $("show").value);
   if (id !== request) return;
+  const resolved = await rolesFor(next);
+  if (id !== request) return;
+  roles = resolved;
   data = next;
+  $("ownerHome").hidden = !!data.guest;
+  $("logout").hidden = $("password").hidden = !data.guest;
+  $("show").parentElement.hidden = !!data.guest;
   const params = new URLSearchParams(location.search);
   const listening = params.has("listen");
   if (listening) mode = "Listen";
@@ -51,8 +60,8 @@ async function load() {
   );
   choices(
     $("role"),
-    [...data.characters.map((c) => [c.name, c.name]), ["", "None — Listen"]],
-    listening ? (params.get("role") || "") : data.characters.find((c) => c.is_me)?.name,
+    [...roles.names.map(name => [name,name]), ["", "None — Listen"]],
+    params.get("role") ?? (listening ? "" : data.characters.find(c => c.is_me)?.name),
   );
   const missing = data.lines.filter(l => l.kind === "dialogue" && !l.cast_audio && !l.recording_path);
   $("clipsOnly").checked = data.lines.some(l => l.cast_audio) &&
@@ -81,7 +90,7 @@ function reset() {
   else url.searchParams.delete("scene");
   if (listen) url.searchParams.set("listen", "1");
   else url.searchParams.delete("listen");
-  if (listen && role) url.searchParams.set("role", role);
+  if (role) url.searchParams.set("role", role);
   else url.searchParams.delete("role");
   window.history.replaceState(null, "", url);
   $("openScenes").href = "/scenes.html?" + new URLSearchParams({script: $("show").value, scene: start, role});
@@ -131,7 +140,7 @@ function reset() {
       actions = [];
       continue;
     }
-    const mine = line.character === $("role").value;
+    const mine = roles.has(line, role);
     if (mode === "Run" || mine) steps.push({ line, mine, previous, actions });
     previous = line;
     actions = [];
@@ -174,7 +183,7 @@ function draw() {
   $("progress").max = steps.length || 1;
   $("progress").value = Math.min(pos + 1, steps.length);
   const highlighted = mode === "Listen" && !!$("role").value &&
-    step?.line.character === $("role").value;
+    roles?.has(step?.line, $("role").value);
   $("line").classList.toggle("highlighted", highlighted);
   const cue = highlighted ? null : step?.mine ? step.previous : step?.line;
   paint($("cue"), cue?.character, cue?.text);
@@ -188,7 +197,7 @@ function draw() {
     : steps.at(-1)?.after?.join(" ") || "";
   paint(
     $("line"),
-    $("role").value,
+    step?.line.character,
     highlighted ? step.line.text : step?.mine
       ? mode === "Read"
         ? step.line.text
@@ -605,6 +614,7 @@ for (const id of ["lineSize", "lineWeight"]) {
   };
 }
 window.addEventListener("pagehide", stop);
+window.addEventListener("pageshow",e=>{if (e.persisted && data?.guest) location.reload();});
 try {
   const shows = await get("scripts");
   choices(

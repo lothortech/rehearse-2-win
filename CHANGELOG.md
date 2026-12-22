@@ -23,3 +23,9 @@
 
 - Added continuous, scrollable rehearsal, adjacent dialogue filtering, tap-to-play and scene navigation.
 - Added an isolated read-only cast export, authenticated reader, NGINX and systemd templates, and guest boundary tests.
+
+## Cast Studio and role membership
+
+- Enabled all four rehearsal modes and optional server speech recognition for authenticated cast users.
+- Added password changes with persistent salted hashes and session revocation.
+- Shared dialogue now appears under participating roles in Scenes and Studio. Original credits and audio references are preserved.

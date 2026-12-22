@@ -1,3 +1,5 @@
+import { rolesFor } from "./roles.mjs?v=cast2";
+let roles;
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const player = new Audio();
@@ -6,7 +8,7 @@ let follow = true, active, guest = false, wake;
 const spoken = l => l.text.replace(/\([^)]*\)/g, " ").trim();
 const source = l => l.recording_path ? "/api/lines/" + l.id + "/audio" : l.cast_audio;
 const role = () => $("role").value;
-const isMine = l => !!role() && l.character === role();
+const isMine = l => roles.has(l,role());
 function choices(id, pairs, wanted) {
   const el = $(id);
   el.replaceChildren(...pairs.map(([v,t]) => new Option(t, v)));
@@ -67,7 +69,7 @@ function render() {
   const url = new URL(location.href);
   url.search = new URLSearchParams({script:data.script.id,scene:id,role:role()});
   history.replaceState(null,"",url);
-  $("home").href = "/studio.html?script=" + data.script.id + "&scene=" + id;
+  $("home").href = "/studio.html?script=" + data.script.id + "&scene=" + id + (role() ? "&role=" + encodeURIComponent(role()) : "&listen=1");
   const lines = data.lines.filter(l => l.scene_id === id);
   const dialogue = lines.filter(l => l.kind === "dialogue");
   const selected = new Set();
@@ -175,13 +177,17 @@ async function load(initial) {
   const seq = ++request;
   const script = await get("scripts/" + $("show").value);
   if (seq !== request) return;
+  const resolved = await rolesFor(script);
+  if (seq !== request) return;
   data = script;
+  roles = resolved;
   guest = !!data.guest;
   $("logout").hidden = !guest;
-  $("home").hidden = guest;
+  $("password").hidden = !guest;
+  $("brand").hidden = guest;
   $("production").hidden = guest;
   const preferred = data.characters.find(c => c.is_me)?.name;
-  choices("role", [["","All lines"],...data.characters.map(c=>[c.name,c.name])],
+  choices("role", [["","All lines"],...roles.names.map(name=>[name,name])],
     initial ? params.get("role") ?? preferred : preferred);
   const dialogue = data.lines.filter(l => l.kind === "dialogue");
   $("clips").checked = dialogue.some(source) && dialogue.filter(l=>!source(l))
