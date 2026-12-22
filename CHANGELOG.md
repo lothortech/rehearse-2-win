@@ -18,3 +18,8 @@
 ## Initial public baseline
 
 - Published the library, editor, rehearsal controls, quiz and spaced review with The Last Lantern in Markdown and plain text.
+
+## Scene reader and guest access
+
+- Added continuous, scrollable rehearsal, adjacent dialogue filtering, tap-to-play and scene navigation.
+- Added an isolated read-only cast export, authenticated reader, NGINX and systemd templates, and guest boundary tests.

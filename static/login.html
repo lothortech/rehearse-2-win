@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cast sign in · Line Learner</title>
+<link rel="stylesheet" href="/scenes.css">
+</head>
+<body>
+<main class="signin">
+<strong>LINE LEARNER</strong>
+<h1>Cast sign in</h1>
+<p>Use the account your rehearsal partner shared with you.</p>
+<form method="post" action="/login">
+<p id="invalid" role="alert">Incorrect username or password. Please try again.</p>
+<label>Username<input name="username" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+<label>Password<input name="password" required type="password" autocomplete="current-password"></label>
+<button id="play" type="submit">Sign in</button>
+</form>
+</main>
+</body>
+</html>

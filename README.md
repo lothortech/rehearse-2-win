@@ -45,3 +45,13 @@ For playback without highlighting, choose the starting scene in Rehearsal Studio
 ### Make your lines easier to read
 
 Select a role and open **My line appearance** below the practice modes. Choose 100%, 125%, 150%, or 200% and Regular or Bold. Your lines and revealed hints default to 125% bold. Cue text and stage directions keep their original styling. Settings are stored in this browser when local storage is available.
+
+### Scroll and rehearse a scene
+
+Open **Scenes** from the studio. Choose **All lines** to see a full scene with directions. A selected role shows its individual dialogue turns, each with the preceding and following dialogue in the same scene. The reader merges shared cues, marks gaps with a dashed rule and highlights the selected role in gold. Group parts keep their own speaker labels.
+
+Tap **Play** or any playable line to start there. Playback automatically reads your lines too. Scroll to read ahead and press **Follow off** to resume following the active line. Previous and Next scene skip scenes without the chosen role. Playback & text lets you stop at the scene boundary, change speed, or include unvoiced text using browser speech. The audio-only filter skips unrecorded turns during playback while keeping them visible.
+
+### Separate guest access
+
+See [Guest deployment](docs/guest.md) for the standalone read-only service, account creation, NGINX configuration and revocation. Keep the owner service off the public internet.

@@ -84,6 +84,7 @@ function reset() {
   if (listen && role) url.searchParams.set("role", role);
   else url.searchParams.delete("role");
   window.history.replaceState(null, "", url);
+  $("openScenes").href = "/scenes.html?" + new URLSearchParams({script: $("show").value, scene: start, role});
   const sceneIds = data.scenes.map(s => s.id);
   const range = new Set(listen ? sceneIds.slice(sceneIds.indexOf(+start)) : [+start]);
   const lines = data.lines.filter(l => range.has(l.scene_id));

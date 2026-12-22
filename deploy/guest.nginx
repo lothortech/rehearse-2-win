@@ -1,0 +1,20 @@
+server {
+    listen 443 ssl;
+    server_name GUEST_HOST;
+    include TLS_SNIPPET;
+    client_max_body_size 8k;
+    add_header X-Frame-Options DENY always;
+    add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+    location / {
+        proxy_pass http://GUEST_BIND:8093;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_cache off;
+        proxy_buffering off;
+    }
+}
+server {
+    listen 80;
+    server_name GUEST_HOST;
+    return 308 https://GUEST_HOST$request_uri;
+}
