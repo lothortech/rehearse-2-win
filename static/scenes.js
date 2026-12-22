@@ -180,6 +180,7 @@ async function load(initial) {
   const resolved = await rolesFor(script);
   if (seq !== request) return;
   data = script;
+  if (!data.guest) import("./music-link.mjs").then(({musicLink}) => musicLink($("show").value)).catch(() => {});
   roles = resolved;
   guest = !!data.guest;
   $("logout").hidden = !guest;

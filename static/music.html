@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music · Line Learner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102222;color:#fff9ea;font:16px/1.4 system-ui}main{max-width:850px;margin:auto;padding:14px}header,.row{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap}header,b,summary{color:#b8ead8}h1{font:normal clamp(24px,5vw,36px) Georgia;margin:16px 0 4px}p{margin:6px 0 12px}a{color:#bee9d9}small,label,details{font-size:14px;color:#ceded9}button,select,input[type=number]{font:inherit;border:1px solid #45665f;background:#223d3c;color:white;border-radius:9px;padding:9px;min-height:44px;min-width:0}select{width:100%}label{flex:1;min-width:0}button,summary{cursor:pointer}#play{background:#ade4c9;color:#102222;font-weight:700;flex:1}input{accent-color:#a7e9c5}input[type=range]{width:100%;margin:8px 0}input[type=number]{width:74px}#paper{background:#fffcf1;border-radius:12px;padding:8px;overflow:auto;color:#263737;margin:10px 0}figure{margin:0;padding:9px;border-radius:7px}figure:first-child{background:#ffedb6}figcaption{font:bold 13px system-ui;margin:0 0 9px}img{display:block;width:100%;mix-blend-mode:multiply;height:auto}section,details{margin-top:12px}summary{padding:9px 0}#status{color:#ffd599}.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bar{font-variant-numeric:tabular-nums}audio{display:none}#paper p{padding:12px}button:disabled{opacity:.5}
+</style></head>
+<body><main>
+<header><a id="studio" href="/studio.html">‹ Studio</a><b>LINE LEARNER</b><a id="scenes" href="/scenes.html">Scenes</a></header>
+<h1 id="title">Music rehearsal</h1><p id="part"></p>
+<div id="status" role="status">Loading score…</div>
+<div id="controls" hidden>
+<div class="tools">
+<label>Piano mix<select id="mix"><option value="Bass">Bass only</option><option value="Guide">Bass prominent</option><option value="All">All voices</option><option value="Choir">Choir bass only</option></select></label>
+<label>View<select id="view"><option value="bass">Bass staff</option><option value="system">Printed system</option><option value="page">Full page</option></select></label>
+</div>
+<section class="row"><button id="start">From start</button><select style="flex:1" aria-label="Jump to section" id="jump"></select></section>
+<section class="row"><button id="prev" aria-label="Previous measure">‹ Bar</button><button id="play">Play</button><button id="next" aria-label="Next measure">Bar ›</button><button id="entry">Entrance ›</button></section>
+<input type="range" min="0" value="0" id="seek" aria-label="Measure">
+<div class="row"><b id="bar"></b><small id="time"></small></div>
+<div id="paper"></div>
+<div class="row"><label><input type="checkbox" id="skip" checked> Skip rests</label><label>Speed<select id="speed"><option>0.5</option><option>0.65</option><option>0.8</option><option selected>1</option><option>1.15</option></select></label><label>Zoom<select id="zoom"><option value="100">Fit</option><option value="135">135%</option><option value="180">180%</option><option value="250">250%</option></select></label></div>
+<section class="row"><label><input id="loop" type="checkbox"> Loop</label><span>Bars <input type="number" id="from" aria-label="First bar" min="1"> – <input type="number" id="to" aria-label="Last bar" min="1"></span></section>
+<details open><summary>Practice files</summary><div class="row"><a id="mp3" download>Download MP3</a><a id="cuts" hidden download>Bass excerpts ↓</a><a id="midi" download>All parts MIDI</a></div></details>
+<details><summary>How to rehearse</summary><p id="note"></p><p>Working transcription. Compare with the printed score. The piano plays vocal pitches only. Spoken cues and unpitched gestures are silent. Practice tempos are approximate. Fixed repeats play twice and open vamps once. Downloads include all rests. Turn off Skip rests to count through them.</p></details>
+<audio preload="metadata" id="audio"></audio>
+</div></main><script type="module" src="music.js"></script></body></html>

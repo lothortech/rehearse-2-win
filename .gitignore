@@ -29,3 +29,5 @@ backups/
 *.flac
 *.pcm
 *.ogg
+
+/static/private-music/

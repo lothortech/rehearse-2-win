@@ -47,6 +47,7 @@ async function load() {
   if (id !== request) return;
   roles = resolved;
   data = next;
+  if (!data.guest) import("./music-link.mjs").then(({musicLink}) => musicLink($("show").value)).catch(() => {});
   $("ownerHome").hidden = !!data.guest;
   $("logout").hidden = $("password").hidden = !data.guest;
   $("show").parentElement.hidden = !!data.guest;

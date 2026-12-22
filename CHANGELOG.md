@@ -1,5 +1,10 @@
 # Changes
 
+## Music rehearsal
+
+- Added optional owner music links, synchronized score views, piano mixes, entrance navigation, tempo control, measure loops and downloads.
+- Excluded private music assets from version control.
+
 ## Phase 5 · Private cast playback
 
 - Fine-tune studio speed in 5% steps during clip playback. Previews now use the character rate too.

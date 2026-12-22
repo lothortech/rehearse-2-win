@@ -78,3 +78,7 @@ Named lists accept commas, ampersands, plus signs, standalone “and” and peri
 ```
 
 Groups map exact labels to individual names. Labels can correct ambiguous OCR speaker tags before group expansion. With scene scope, ALL includes roles identified in that scene and the configured ensemble. ALL BUT excludes the named role. The reader cannot infer a silent entrance or an actor doubling in a second part. Check ensemble assignments against your own blocking. Keep show-specific configuration outside public commits.
+
+## Music rehearsal
+
+The owner studio supports synchronized piano mixes, a phone-sized bass staff, original score pages, loops and MIDI downloads. See the [music setup and controls](docs/music.md). Production materials stay outside the repository.
