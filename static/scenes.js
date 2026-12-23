@@ -74,14 +74,19 @@ function render() {
   const dialogue = lines.filter(l => l.kind === "dialogue");
   const selected = new Set();
   dialogue.forEach((l,i) => {
-    if (isMine(l)) for (const j of [i-1,i,i+1]) selected.add(dialogue[j]);
+    if (!isMine(l)) return;
+    if (i) selected.add(dialogue[i-1]);
+    selected.add(l);
+    if (!guest && dialogue[i+1]) selected.add(dialogue[i+1]);
   });
   const fragment = document.createDocumentFragment();
   let gap = false;
   for (const l of lines) {
-    if (role() && !selected.has(l)) {
+    const hiddenTurn = role() && !selected.has(l);
+    const inline = guest && l.kind === "dialogue" ? l.text.split(/(\([^()]*\))/g) : [l.text];
+    if (hiddenTurn) {
       if (l.kind === "dialogue" && fragment.childElementCount) gap = true;
-      continue;
+      if (!guest || (l.kind === "dialogue" && inline.length === 1)) continue;
     }
     if (gap) {
       const divider = document.createElement("div");
@@ -89,10 +94,10 @@ function render() {
       fragment.append(divider);
       gap = false;
     }
-    if (l.kind !== "dialogue") {
+    if (l.kind !== "dialogue" || hiddenTurn) {
       const p = document.createElement("div");
       p.className = "direction";
-      p.textContent = l.text;
+      p.textContent = l.kind === "dialogue" ? inline.filter((_,i) => i % 2).join(" ") : l.text;
       fragment.append(p);
       continue;
     }
@@ -100,7 +105,14 @@ function render() {
     node.className = isMine(l) ? "turn mine" : "turn";
     const tag = document.createElement("b");
     tag.textContent = l.character;
-    node.append(tag, document.createTextNode(l.text));
+    node.append(tag);
+    inline.forEach((text,i) => {
+      if (i % 2 === 0) return node.append(text);
+      const direction = document.createElement("em");
+      direction.className = "inline-direction";
+      direction.textContent = text;
+      node.append(direction);
+    });
     fragment.append(node);
     if (!spoken(l) || (!source(l) && $("clips").checked)) {
       node.disabled = true;
@@ -113,7 +125,7 @@ function render() {
   $("pages").replaceChildren(fragment);
   $("help").textContent = !id ? "No scenes for this role." :
     (role() ? dialogue.filter(isMine).length + " turns for " + role() +
-      " with one line before and after. " : "Full scene with stage directions. ") +
+      (guest ? " with preceding cues and all stage directions. " : " with one line before and after. ") : "Full scene with stage directions. ") +
     "Tap a line to play from there.";
   mark();
 }
@@ -183,6 +195,7 @@ async function load(initial) {
   if (!data.guest) import("./music-link.mjs").then(({musicLink}) => musicLink($("show").value)).catch(() => {});
   roles = resolved;
   guest = !!data.guest;
+  $("pages").classList.toggle("guest", guest);
   $("logout").hidden = !guest;
   $("password").hidden = !guest;
   $("brand").hidden = guest;

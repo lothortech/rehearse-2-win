@@ -57,3 +57,12 @@ details label { padding:5px 0 }
 .signin .feedback:target { display:block }
 #changed:target { color:#aff1d1 }
 header { flex-wrap:wrap }
+#pages.guest .direction, .inline-direction {
+  font: italic 400 clamp(16px, 2vw, 19px)/1.5 system-ui, sans-serif;
+  color: #53482f;
+}
+#pages.guest .direction {
+  background: #eeeade;
+  border-left: 4px solid #958261;
+  padding-block: 9px;
+}

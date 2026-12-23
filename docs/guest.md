@@ -41,3 +41,7 @@ Stop the service before replacing the snapshot. Rebuild into a fresh private dir
 ## Change a password
 
 Choose Change password from Scenes or Studio. Enter the current password and repeat a new password of 12–128 characters. Saving writes a salted hash atomically and signs out every session. Sign in again with the new password. The original credentials file does not update. The production snapshot remains read-only. The guest instance uses a single account, so everyone using it shares the change.
+
+## Role view in Scenes
+
+Signed-in actors see the preceding dialogue cue and their own turn, with all stage directions in the selected scene shown in italics. Parentheticals remain visible even when their surrounding dialogue is hidden. Consecutive turns appear once. Playback skips standalone directions. Select **All lines** for the entire scene. The owner role view retains its following line.

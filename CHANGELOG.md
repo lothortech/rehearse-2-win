@@ -1,5 +1,9 @@
 # Changes
 
+## Guest scene rehearsal
+
+- Show only preceding cues and selected turns in guest role playback. Keep stage directions in script order and style parentheticals separately.
+
 ## Music rehearsal
 
 - Added optional owner music links, synchronized score views, piano mixes, entrance navigation, tempo control, measure loops and downloads.
